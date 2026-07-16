@@ -1,0 +1,26 @@
+server.port: 8081
+spring:
+  application.name: user-service
+  config.import: optional:nacos:${spring.application.name}.yaml
+  cloud.nacos:
+    discovery:
+      server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+      namespace: ${NACOS_NAMESPACE:}
+      group: ${NACOS_GROUP:DEFAULT_GROUP}
+    config:
+      server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+      namespace: ${NACOS_NAMESPACE:}
+      group: ${NACOS_GROUP:DEFAULT_GROUP}
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/forum_users?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:1ddbc6af29a12a5a36a3adb911ceea28}
+mybatis:
+  mapper-locations: classpath:/mapper/*.xml
+  type-handlers-package: com.example.forum.user.config
+  configuration:
+    map-underscore-to-camel-case: true
+security.jwt:
+  secret: ${JWT_SECRET:change-me-to-a-very-long-secret-of-at-least-32-bytes}
+  ttl: PT2H
+management.endpoints.web.exposure.include: health,info,metrics,prometheus

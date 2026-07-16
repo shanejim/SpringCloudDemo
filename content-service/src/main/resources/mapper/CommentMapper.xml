@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.forum.content.domain.CommentMapper">
+  <resultMap id="commentResultMap" type="com.example.forum.content.domain.Comment">
+    <id property="id" column="id" javaType="java.util.UUID"/>
+    <result property="postId" column="post_id" javaType="java.util.UUID"/>
+    <result property="authorId" column="author_id" javaType="java.util.UUID"/>
+    <result property="authorName" column="author_name"/>
+    <result property="content" column="content"/>
+    <result property="createdAt" column="created_at"/>
+  </resultMap>
+  <insert id="insert">
+    INSERT INTO comment (id, post_id, author_id, author_name, content, created_at)
+    VALUES (#{id}, #{postId}, #{authorId}, #{authorName}, #{content}, #{createdAt})
+  </insert>
+  <select id="findByPostId" resultMap="commentResultMap">
+    SELECT id, post_id, author_id, author_name, content, created_at
+    FROM comment
+    WHERE post_id = #{postId}
+    ORDER BY created_at
+  </select>
+  <select id="countByPostId" resultType="long">
+    SELECT COUNT(*) FROM comment WHERE post_id = #{postId}
+  </select>
+</mapper>
