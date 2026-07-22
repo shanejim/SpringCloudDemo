@@ -1,8 +1,8 @@
-server:
-  port: 8080
+#server:
+#  port: 8080
 spring:
   application.name: api-gateway
-  config.import: optional:nacos:${spring.application.name}.yaml
+  config.import: nacos:${spring.application.name}.yaml
   cloud.nacos:
     discovery:
       server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
@@ -12,22 +12,22 @@ spring:
       server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
       namespace: ${NACOS_NAMESPACE:}
       group: ${NACOS_GROUP:DEFAULT_GROUP}
-  cloud.gateway.server.webflux:
-    routes:
-      - id: user-service
-        uri: lb://user-service
-        predicates:
-          - "Path=/api/auth/**,/api/users/**"
-      - id: content-service
-        uri: lb://content-service
-        predicates:
-          - "Path=/api/posts/**"
-    default-filters:
-      - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
-    globalcors.cors-configurations:
-      '[/**]':
-        allowedOrigins: "${CORS_ALLOWED_ORIGIN:http://localhost:3000}"
-        allowedMethods: "*"
-        allowedHeaders: "*"
-        allowCredentials: true
-management.endpoints.web.exposure.include: health,info,gateway
+#  cloud.gateway.server.webflux:
+#    routes:
+#      - id: user-service
+#        uri: lb://user-service
+#        predicates:
+#          - "Path=/api/auth/**,/api/users/**"
+#      - id: content-service
+#        uri: lb://content-service
+#        predicates:
+#          - "Path=/api/posts/**"
+#    default-filters:
+#      - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+#    globalcors.cors-configurations:
+#      '[/**]':
+#        allowedOrigins: "${CORS_ALLOWED_ORIGIN:http://localhost:3000}"
+#        allowedMethods: "*"
+#        allowedHeaders: "*"
+#        allowCredentials: true
+#management.endpoints.web.exposure.include: health,info,gateway

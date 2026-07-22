@@ -49,3 +49,39 @@ curl -X POST http://localhost:8080/api/posts/<post-id>/comments -H 'Content-Type
 ```
 
 服务遵循 database-per-service、MyBatis XML 显式 SQL、Nacos 注册与外部化配置、无状态 JWT、DTO 校验、统一异常响应、分页上限、Actuator 健康检查等实践。
+
+## Docker 镜像
+
+三个镜像都必须以项目根目录作为构建上下文：
+
+```bash
+docker build -f api-gateway/Dockerfile -t forum/api-gateway:1.0.0 .
+docker build -f user-service/Dockerfile -t forum/user-service:1.0.0 .
+docker build -f content-service/Dockerfile -t forum/content-service:1.0.0 .
+```
+
+Dockerfile 使用 Java 21、多阶段构建、Spring Boot 分层 JAR、非 root 用户、健康检查和 JVM 容器内存限制。本地开发不需要运行这些镜像，直接在 IDEA 中启动三个应用，或使用前文的 `./mvnw spring-boot:run` 命令即可。
+
+## Jenkins CI 与 Harbor
+
+三个模块使用独立 Pipeline，Jenkins Job 的 `Script Path` 分别设置为：
+
+```text
+api-gateway/Jenkinsfile
+user-service/Jenkinsfile
+content-service/Jenkinsfile
+```
+
+Pipeline 会依次检出代码、运行模块的 `clean verify`、构建 Docker 镜像并推送 Harbor。镜像标签格式为 UTC 日期加 Git 短提交号，例如：
+
+```text
+harbor.local/forum/user-service:20260723-a1b2c3d4
+```
+
+首次运行 Job 前配置以下参数：
+
+- `HARBOR_REGISTRY`：Harbor 域名或 `IP:端口`，不包含协议
+- `HARBOR_PROJECT`：Harbor 中已经创建的项目，默认 `forum`
+- `HARBOR_CREDENTIALS_ID`：Jenkins Username with password 凭据 ID，默认 `harbor-credentials`
+
+Jenkins Agent 需要安装 Git、Java 21 和 Docker CLI，并有权限访问 Docker daemon。若 Harbor 使用自签名 HTTPS 证书，应将 Harbor CA 安装到 Jenkins Agent 的 Docker 信任目录；若本地 Harbor 仅提供 HTTP，需要在 Agent 的 Docker daemon 中将其配置为 `insecure-registries` 并重启 Docker。不要在 Pipeline 中绕过 TLS 校验。Harbor 项目和机器人账号应预先创建，账号只授予目标项目的镜像推送权限。
