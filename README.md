@@ -62,6 +62,24 @@ docker build -f content-service/Dockerfile -t forum/content-service:1.0.0 .
 
 Dockerfile 使用 Java 21、多阶段构建、Spring Boot 分层 JAR、非 root 用户、健康检查和 JVM 容器内存限制。本地开发不需要运行这些镜像，直接在 IDEA 中启动三个应用，或使用前文的 `./mvnw spring-boot:run` 命令即可。
 
+## GitHub Actions CD 镜像校验
+
+`.github/workflows/cd-image-validation.yml` 提供手动执行的 CD 入口。执行时选择
+`uat` 或 `prod`、选择一个服务，并输入 CI 生成的
+`yyyyMMddHHmmss-12位Commit SHA` 镜像标签。
+
+工作流会自动完成以下校验：
+
+- 标签格式正确，并且标签中的 Commit SHA 存在于当前仓库；
+- 对应 GHCR 镜像存在且当前账号有权读取；
+- 镜像同时包含 `linux/amd64` 和 `linux/arm64`；
+- 解析镜像不可变 Digest，后续部署应使用 `镜像标签@Digest`，避免标签被覆盖。
+
+请在仓库的 `Settings > Environments` 中创建 `uat` 和 `prod`。可以为 `prod`
+配置 Required reviewers，使生产发布必须经过人工审批。当前仓库尚未包含具体运行环境的
+Kubernetes、Compose 或远程主机部署配置，因此工作流在环境审批后只生成已校验的部署输入；
+接入部署目标时，应让部署步骤使用 `validate` Job 输出的 `image_ref` 和 `image_digest`。
+
 ## Jenkins CI 与 Harbor
 
 三个模块使用独立 Pipeline，Jenkins Job 的 `Script Path` 分别设置为：
